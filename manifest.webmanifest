@@ -1,6 +1,6 @@
 {
-  "name": "LearningChinese Studio",
-  "short_name": "LearningChinese",
+  "name": "Learning Language",
+  "short_name": "Learning Language",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#f3f5f8",

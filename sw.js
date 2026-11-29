@@ -1,4 +1,4 @@
-const CACHE = 'learningchinese-language-tocfl-3';
+const CACHE = 'learning-language-tocfl-4';
 const ASSETS = [
   './',
   './index.html',

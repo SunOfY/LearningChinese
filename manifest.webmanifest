@@ -1,10 +1,10 @@
 {
-  "name": "TOCFL · Traditional Chinese",
-  "short_name": "TOCFL",
+  "name": "LearningChinese Studio",
+  "short_name": "LearningChinese",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f4f7f6",
-  "theme_color": "#0f766e",
+  "background_color": "#f3f5f8",
+  "theme_color": "#172c47",
   "lang": "vi",
   "icons": [
     {

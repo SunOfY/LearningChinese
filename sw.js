@@ -1,8 +1,12 @@
-const CACHE = 'tocfl-v5-10-1-calendar-2-toeic-cobalt-12';
+const CACHE = 'learningchinese-studio-1';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
+  './premium.css',
+  './premium.js',
+  './tocfl-exam.js',
+  './data/tocfl-practice.json',
   './app.js',
   './reading.js',
   './midterm.js',
@@ -68,6 +72,9 @@ self.addEventListener('fetch', event => {
     event.request.mode === 'navigate' ||
     url.pathname.endsWith('/index.html') ||
     url.pathname.endsWith('/styles.css') ||
+    url.pathname.endsWith('/premium.css') ||
+    url.pathname.endsWith('/premium.js') ||
+    url.pathname.endsWith('/tocfl-exam.js') ||
     url.pathname.endsWith('/app.js') ||
     url.pathname.endsWith('/auth.js') ||
     url.pathname.endsWith('/reading.js') ||

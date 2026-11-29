@@ -1,0 +1,726 @@
+{
+  "version": 1,
+  "source": "Original LearningChinese practice; not official TOCFL questions; bands are approximate.",
+  "items": [
+    {
+      "id": "Novice-reading-1",
+      "band": "Novice",
+      "skill": "reading",
+      "passage": "今天星期一。",
+      "question": "今天星期幾？",
+      "options": [
+        "星期二",
+        "星期五",
+        "星期一",
+        "星期日"
+      ],
+      "answer": 2,
+      "explanation": "今天星期一 = Hôm nay thứ Hai."
+    },
+    {
+      "id": "Novice-reading-2",
+      "band": "Novice",
+      "skill": "reading",
+      "passage": "這是我的書。",
+      "question": "這是誰的書？",
+      "options": [
+        "老師的",
+        "他的",
+        "你的",
+        "我的"
+      ],
+      "answer": 3,
+      "explanation": "我的 = của tôi."
+    },
+    {
+      "id": "Novice-reading-3",
+      "band": "Novice",
+      "skill": "reading",
+      "passage": "小美喝茶，不喝咖啡。",
+      "question": "小美喝什麼？",
+      "options": [
+        "茶",
+        "咖啡",
+        "牛奶",
+        "水"
+      ],
+      "answer": 0,
+      "explanation": "喝茶 = uống trà."
+    },
+    {
+      "id": "Novice-reading-4",
+      "band": "Novice",
+      "skill": "reading",
+      "passage": "我家有三個人。",
+      "question": "他家有幾個人？",
+      "options": [
+        "兩個",
+        "三個",
+        "四個",
+        "五個"
+      ],
+      "answer": 1,
+      "explanation": "三個 = ba người."
+    },
+    {
+      "id": "Novice-reading-5",
+      "band": "Novice",
+      "skill": "reading",
+      "passage": "商店：上午九點開門。",
+      "question": "商店幾點開門？",
+      "options": [
+        "八點",
+        "十點",
+        "九點",
+        "十二點"
+      ],
+      "answer": 2,
+      "explanation": "上午九點 = 9 giờ sáng."
+    },
+    {
+      "id": "Novice-reading-6",
+      "band": "Novice",
+      "skill": "reading",
+      "passage": "爸爸在家，媽媽在學校。",
+      "question": "媽媽在哪裡？",
+      "options": [
+        "家",
+        "車站",
+        "銀行",
+        "學校"
+      ],
+      "answer": 3,
+      "explanation": "在學校 = ở trường."
+    },
+    {
+      "id": "Novice-listening-1",
+      "band": "Novice",
+      "skill": "listening",
+      "passage": "你好，我叫王明。",
+      "question": "他叫什麼名字？",
+      "options": [
+        "林美",
+        "張文",
+        "陳安",
+        "王明"
+      ],
+      "answer": 3,
+      "explanation": "我叫王明 = Tôi tên Vương Minh."
+    },
+    {
+      "id": "Novice-listening-2",
+      "band": "Novice",
+      "skill": "listening",
+      "passage": "我想買兩杯水。",
+      "question": "他想買幾杯水？",
+      "options": [
+        "兩杯",
+        "一杯",
+        "三杯",
+        "四杯"
+      ],
+      "answer": 0,
+      "explanation": "兩杯 = hai cốc."
+    },
+    {
+      "id": "Novice-listening-3",
+      "band": "Novice",
+      "skill": "listening",
+      "passage": "今天很冷。",
+      "question": "今天天氣怎麼樣？",
+      "options": [
+        "很熱",
+        "很冷",
+        "下雨",
+        "很暖和"
+      ],
+      "answer": 1,
+      "explanation": "很冷 = rất lạnh."
+    },
+    {
+      "id": "Novice-listening-4",
+      "band": "Novice",
+      "skill": "listening",
+      "passage": "請坐，老師來了。",
+      "question": "誰來了？",
+      "options": [
+        "學生",
+        "醫生",
+        "老師",
+        "朋友"
+      ],
+      "answer": 2,
+      "explanation": "老師來了 = giáo viên đến rồi."
+    },
+    {
+      "id": "Novice-listening-5",
+      "band": "Novice",
+      "skill": "listening",
+      "passage": "我每天七點起床。",
+      "question": "他幾點起床？",
+      "options": [
+        "六點",
+        "八點",
+        "九點",
+        "七點"
+      ],
+      "answer": 3,
+      "explanation": "七點起床 = thức dậy lúc 7 giờ."
+    },
+    {
+      "id": "Novice-listening-6",
+      "band": "Novice",
+      "skill": "listening",
+      "passage": "這件衣服是白色的。",
+      "question": "衣服是什麼顏色？",
+      "options": [
+        "白色",
+        "黑色",
+        "紅色",
+        "藍色"
+      ],
+      "answer": 0,
+      "explanation": "白色 = màu trắng."
+    },
+    {
+      "id": "A-reading-1",
+      "band": "A",
+      "skill": "reading",
+      "passage": "圖書館星期日不開放，星期一到星期六上午八點開門。",
+      "question": "星期日可以去圖書館嗎？",
+      "options": [
+        "可以",
+        "不可以",
+        "只有早上可以",
+        "晚上可以"
+      ],
+      "answer": 1,
+      "explanation": "不開放 = không mở cửa."
+    },
+    {
+      "id": "A-reading-2",
+      "band": "A",
+      "skill": "reading",
+      "passage": "阿傑今天搭捷運去學校，因為他的機車壞了。",
+      "question": "阿傑為什麼搭捷運？",
+      "options": [
+        "下雨了",
+        "他遲到了",
+        "機車壞了",
+        "捷運免費"
+      ],
+      "answer": 2,
+      "explanation": "因為他的機車壞了: vì xe máy bị hỏng."
+    },
+    {
+      "id": "A-reading-3",
+      "band": "A",
+      "skill": "reading",
+      "passage": "便當一份八十元，買兩份送一杯紅茶。",
+      "question": "買兩份便當要付多少錢？",
+      "options": [
+        "八十元",
+        "一百元",
+        "兩百元",
+        "一百六十元"
+      ],
+      "answer": 3,
+      "explanation": "80 × 2 = 160 Đài tệ."
+    },
+    {
+      "id": "A-reading-4",
+      "band": "A",
+      "skill": "reading",
+      "passage": "我本來要去公園，可是外面下雨，所以留在家裡。",
+      "question": "他最後去哪裡？",
+      "options": [
+        "留在家裡",
+        "去公園",
+        "去學校",
+        "去超市"
+      ],
+      "answer": 0,
+      "explanation": "所以留在家裡 = nên ở nhà."
+    },
+    {
+      "id": "A-reading-5",
+      "band": "A",
+      "skill": "reading",
+      "passage": "請在星期五以前交作業。如果有問題，可以寄電子郵件給老師。",
+      "question": "有問題時可以怎麼做？",
+      "options": [
+        "星期日再交",
+        "寄電子郵件給老師",
+        "不用交作業",
+        "打電話給同學"
+      ],
+      "answer": 1,
+      "explanation": "寄電子郵件 = gửi email."
+    },
+    {
+      "id": "A-reading-6",
+      "band": "A",
+      "skill": "reading",
+      "passage": "這班公車只到火車站。要去醫院的乘客請在下一站換車。",
+      "question": "去醫院的人應該怎麼做？",
+      "options": [
+        "一直坐到終點",
+        "在這裡下車",
+        "在下一站換車",
+        "改坐火車"
+      ],
+      "answer": 2,
+      "explanation": "換車 = đổi xe."
+    },
+    {
+      "id": "A-listening-1",
+      "band": "A",
+      "skill": "listening",
+      "passage": "我想點一碗牛肉麵，不要加辣，謝謝。",
+      "question": "他有什麼要求？",
+      "options": [
+        "不要牛肉",
+        "不要麵",
+        "不要加辣",
+        "多加辣"
+      ],
+      "answer": 2,
+      "explanation": "不要加辣 = không thêm cay."
+    },
+    {
+      "id": "A-listening-2",
+      "band": "A",
+      "skill": "listening",
+      "passage": "明天早上九點開會，請大家提早十分鐘到。",
+      "question": "大家最好幾點到？",
+      "options": [
+        "九點十分",
+        "九點半",
+        "八點",
+        "八點五十分"
+      ],
+      "answer": 3,
+      "explanation": "Đến trước 9 giờ 10 phút."
+    },
+    {
+      "id": "A-listening-3",
+      "band": "A",
+      "skill": "listening",
+      "passage": "不好意思，這個座位有人坐嗎？沒有，你可以坐。",
+      "question": "這個座位可以坐嗎？",
+      "options": [
+        "可以",
+        "不可以",
+        "只能站著",
+        "要先買票"
+      ],
+      "answer": 0,
+      "explanation": "沒有（人坐）= chưa có người ngồi."
+    },
+    {
+      "id": "A-listening-4",
+      "band": "A",
+      "skill": "listening",
+      "passage": "這家店今天沒有賣早餐，午餐十一點開始。",
+      "question": "午餐幾點開始？",
+      "options": [
+        "十點",
+        "十一點",
+        "十二點",
+        "九點"
+      ],
+      "answer": 1,
+      "explanation": "午餐十一點開始 = bữa trưa bắt đầu 11 giờ."
+    },
+    {
+      "id": "A-listening-5",
+      "band": "A",
+      "skill": "listening",
+      "passage": "小林原本要騎腳踏車，但是風太大，他改坐公車。",
+      "question": "小林現在怎麼去？",
+      "options": [
+        "騎腳踏車",
+        "走路",
+        "坐公車",
+        "開車"
+      ],
+      "answer": 2,
+      "explanation": "改坐公車 = đổi sang đi xe buýt."
+    },
+    {
+      "id": "A-listening-6",
+      "band": "A",
+      "skill": "listening",
+      "passage": "這件外套太小了，有沒有大一點的？",
+      "question": "客人想要什麼？",
+      "options": [
+        "小一點的外套",
+        "便宜的鞋子",
+        "另一個顏色",
+        "大一點的外套"
+      ],
+      "answer": 3,
+      "explanation": "大一點 = lớn hơn một chút."
+    },
+    {
+      "id": "B-reading-1",
+      "band": "B",
+      "skill": "reading",
+      "passage": "學校原訂週三舉辦講座，因講者臨時無法出席，改為下週一線上進行。已報名者不必重新報名。",
+      "question": "已報名的人需要做什麼？",
+      "options": [
+        "重新報名",
+        "下週一上線參加",
+        "週三到場",
+        "申請退費"
+      ],
+      "answer": 1,
+      "explanation": "改期且不用重新報名: chuyển lịch và không cần đăng ký lại."
+    },
+    {
+      "id": "B-reading-2",
+      "band": "B",
+      "skill": "reading",
+      "passage": "為了降低實驗誤差，研究團隊在每次測量之前先校正儀器，並重複測量三次，再計算平均值。",
+      "question": "團隊為什麼重複測量？",
+      "options": [
+        "增加設備價格",
+        "縮短校正時間",
+        "降低實驗誤差",
+        "避免計算"
+      ],
+      "answer": 2,
+      "explanation": "降低誤差 = giảm sai số."
+    },
+    {
+      "id": "B-reading-3",
+      "band": "B",
+      "skill": "reading",
+      "passage": "雖然遠距工作減少了通勤時間，但有些員工反映工作與生活的界線變得模糊。",
+      "question": "文章指出遠距工作的哪個問題？",
+      "options": [
+        "通勤時間增加",
+        "所有員工反對",
+        "無法使用網路",
+        "工作與生活不易區分"
+      ],
+      "answer": 3,
+      "explanation": "界線變得模糊 = ranh giới trở nên mờ nhạt."
+    },
+    {
+      "id": "B-reading-4",
+      "band": "B",
+      "skill": "reading",
+      "passage": "這項補助並非針對所有學生，而是優先提供給家庭經濟有困難且符合資格的申請人。",
+      "question": "誰有優先權？",
+      "options": [
+        "經濟困難且符合資格的人",
+        "所有學生",
+        "成績最低的人",
+        "已畢業的人"
+      ],
+      "answer": 0,
+      "explanation": "優先提供給符合兩項條件的人."
+    },
+    {
+      "id": "B-reading-5",
+      "band": "B",
+      "skill": "reading",
+      "passage": "市府鼓勵民眾自備購物袋，然而部分商家仍習慣免費提供塑膠袋，使政策效果受到限制。",
+      "question": "政策效果有限的原因是什麼？",
+      "options": [
+        "所有市民拒絕購物",
+        "部分商家仍免費提供塑膠袋",
+        "沒有商家參加活動",
+        "購物袋全部售完"
+      ],
+      "answer": 1,
+      "explanation": "然而指出 nguyên nhân trái với mục tiêu."
+    },
+    {
+      "id": "B-reading-6",
+      "band": "B",
+      "skill": "reading",
+      "passage": "新系統的操作介面較簡單，初期卻需要投入時間整理舊資料，因此短期內未必能提高工作效率。",
+      "question": "作者對短期效率的看法是什麼？",
+      "options": [
+        "一定提高",
+        "一定下降一半",
+        "不一定提高",
+        "完全不受影響"
+      ],
+      "answer": 2,
+      "explanation": "未必 = chưa chắc."
+    },
+    {
+      "id": "B-listening-1",
+      "band": "B",
+      "skill": "listening",
+      "passage": "本來預計下午完成報告，但測量結果有些不一致，我們決定先找出原因，再進行分析。",
+      "question": "他們接下來要做什麼？",
+      "options": [
+        "馬上提交報告",
+        "停止所有研究",
+        "先找出結果不一致的原因",
+        "直接修改數據"
+      ],
+      "answer": 2,
+      "explanation": "先找出原因，再分析 = tìm nguyên nhân trước."
+    },
+    {
+      "id": "B-listening-2",
+      "band": "B",
+      "skill": "listening",
+      "passage": "這個租屋方案的房租比較低，不過不包含水電費，而且距離車站較遠。",
+      "question": "這個方案的缺點是什麼？",
+      "options": [
+        "房租最高",
+        "沒有房間",
+        "必須買車",
+        "水電另付，離車站遠"
+      ],
+      "answer": 3,
+      "explanation": "不包含水電費 = chưa gồm điện nước."
+    },
+    {
+      "id": "B-listening-3",
+      "band": "B",
+      "skill": "listening",
+      "passage": "我不反對換新的系統，只是希望在正式上線之前，先讓使用者有機會試用。",
+      "question": "說話者的立場是什麼？",
+      "options": [
+        "支持先試用再上線",
+        "反對所有新系統",
+        "要求立即上線",
+        "不需要試用"
+      ],
+      "answer": 0,
+      "explanation": "只是不反對，但 muốn thử nghiệm trước."
+    },
+    {
+      "id": "B-listening-4",
+      "band": "B",
+      "skill": "listening",
+      "passage": "這次活動報名人數比預期多，所以主辦單位增加了一場，讓沒報到的人也有機會參加。",
+      "question": "為什麼增加一場？",
+      "options": [
+        "取消原來的活動",
+        "報名人數超出預期",
+        "沒有講者",
+        "場地太大"
+      ],
+      "answer": 1,
+      "explanation": "比預期多 = nhiều hơn dự kiến."
+    },
+    {
+      "id": "B-listening-5",
+      "band": "B",
+      "skill": "listening",
+      "passage": "如果你無法在期限內完成申請，最好先聯絡負責人，確認是否可以補交文件。",
+      "question": "如果無法按時完成，應該怎麼做？",
+      "options": [
+        "直接放棄",
+        "自行修改期限",
+        "聯絡負責人確認",
+        "不必交文件"
+      ],
+      "answer": 2,
+      "explanation": "確認是否可以補交 = xác nhận có thể nộp bổ sung không."
+    },
+    {
+      "id": "B-listening-6",
+      "band": "B",
+      "skill": "listening",
+      "passage": "公司發現客戶的需求已經改變，因此決定先調查使用情況，再重新規劃產品功能。",
+      "question": "公司為什麼要重新規劃？",
+      "options": [
+        "產品已停售",
+        "員工人數增加",
+        "不需要調查",
+        "客戶需求改變了"
+      ],
+      "answer": 3,
+      "explanation": "需求已經改變 = nhu cầu đã thay đổi."
+    },
+    {
+      "id": "C-reading-1",
+      "band": "C",
+      "skill": "reading",
+      "passage": "數位化雖有助於提升行政效率，若缺乏替代管道，卻可能使不熟悉科技的群體更難取得公共服務。因此，評估政策時不宜僅著眼於平均處理時間。",
+      "question": "作者主張評估政策時應注意什麼？",
+      "options": [
+        "全面取消數位化",
+        "效率之外也要考量服務可及性",
+        "只比較處理時間",
+        "提高設備售價"
+      ],
+      "answer": 1,
+      "explanation": "核心 là tính tiếp cận dịch vụ, không chỉ hiệu suất."
+    },
+    {
+      "id": "C-reading-2",
+      "band": "C",
+      "skill": "reading",
+      "passage": "研究顯示兩項變數存在相關性，但受限於觀察性研究設計，尚不足以排除其他因素的干擾。",
+      "question": "從研究結果可以得出什麼結論？",
+      "options": [
+        "已經證明因果關係",
+        "兩項變數毫無關係",
+        "不能據此確定因果關係",
+        "所有干擾均已排除"
+      ],
+      "answer": 2,
+      "explanation": "相關性 không đồng nghĩa với quan hệ nhân quả."
+    },
+    {
+      "id": "C-reading-3",
+      "band": "C",
+      "skill": "reading",
+      "passage": "若以短期產量作為唯一績效指標，組織可能忽略培訓與維護等難以立即量化的投入，進而削弱長期競爭力。",
+      "question": "作者主要批評什麼？",
+      "options": [
+        "培訓費用過低",
+        "產量不應測量",
+        "維護完全無用",
+        "績效指標過於單一"
+      ],
+      "answer": 3,
+      "explanation": "唯一績效指標 = chỉ tiêu duy nhất, bỏ qua đầu tư dài hạn."
+    },
+    {
+      "id": "C-reading-4",
+      "band": "C",
+      "skill": "reading",
+      "passage": "公共空間的規劃若一味追求觀光收益，可能排擠居民原有的使用需求。真正可持續的發展應設法協調不同群體的利益。",
+      "question": "文章強調什麼？",
+      "options": [
+        "平衡觀光與居民需求",
+        "禁止所有觀光",
+        "只提高觀光收入",
+        "取消公共空間"
+      ],
+      "answer": 0,
+      "explanation": "協調不同群體利益 = hài hòa lợi ích."
+    },
+    {
+      "id": "C-reading-5",
+      "band": "C",
+      "skill": "reading",
+      "passage": "為避免決策受到既有假設左右，團隊刻意蒐集可能推翻原先判斷的證據，而非僅尋找支持自身立場的資料。",
+      "question": "團隊採用此方法的目的為何？",
+      "options": [
+        "強化既有立場",
+        "減少確認偏誤",
+        "避免所有資料分析",
+        "隱藏反面證據"
+      ],
+      "answer": 1,
+      "explanation": "Tìm bằng chứng phản bác giúp giảm thiên kiến xác nhận."
+    },
+    {
+      "id": "C-reading-6",
+      "band": "C",
+      "skill": "reading",
+      "passage": "語言保存並不等同於將語言封存在博物館。唯有使其在家庭、教育及公共生活中持續被使用，才可能維持其活力。",
+      "question": "作者如何看待語言保存？",
+      "options": [
+        "只需保存文字記錄",
+        "應禁止語言演變",
+        "應使語言持續用於日常生活",
+        "只需建博物館"
+      ],
+      "answer": 2,
+      "explanation": "持續被使用 = được sử dụng liên tục."
+    },
+    {
+      "id": "C-listening-1",
+      "band": "C",
+      "skill": "listening",
+      "passage": "雖然這項方案預估可以節省大量成本，但如果沒有建立完善的監督機制，節省下來的經費未必能轉化為服務品質的改善。",
+      "question": "說話者最重視什麼？",
+      "options": [
+        "盡快削減所有經費",
+        "否定任何成本控制",
+        "建立監督機制以改善服務品質",
+        "忽略服務品質"
+      ],
+      "answer": 2,
+      "explanation": "關鍵: giám sát để chuyển tiết kiệm thành cải thiện chất lượng."
+    },
+    {
+      "id": "C-listening-2",
+      "band": "C",
+      "skill": "listening",
+      "passage": "我們不應把個別成功案例直接推廣到所有情境，因為制度背景與資源分配上的差異可能影響結果。",
+      "question": "說話者提出什麼提醒？",
+      "options": [
+        "所有成功案例都是假的",
+        "資源差異不重要",
+        "所有情境完全相同",
+        "推廣案例時須考量情境差異"
+      ],
+      "answer": 3,
+      "explanation": "制度與資源不同 ảnh hưởng khả năng khái quát."
+    },
+    {
+      "id": "C-listening-3",
+      "band": "C",
+      "skill": "listening",
+      "passage": "這份調查的回覆率偏低，而且願意回覆的人可能具有特定特徵，因此解讀結果時需要格外審慎。",
+      "question": "說話者擔心哪個問題？",
+      "options": [
+        "樣本可能有選擇偏誤",
+        "問卷題目太少",
+        "所有人都回覆",
+        "調查一定正確"
+      ],
+      "answer": 0,
+      "explanation": "Tỷ lệ phản hồi thấp và nhóm tự chọn có thể tạo sai lệch."
+    },
+    {
+      "id": "C-listening-4",
+      "band": "C",
+      "skill": "listening",
+      "passage": "技術創新固然重要，但倘若忽略制度調整與人員培訓，再先進的工具也難以充分發揮效益。",
+      "question": "說話者的重點是什麼？",
+      "options": [
+        "技術創新毫無意義",
+        "技術須配合制度與培訓",
+        "只要購買工具即可",
+        "人員培訓應停止"
+      ],
+      "answer": 1,
+      "explanation": "固然…但…: công nghệ cần điều kiện hỗ trợ."
+    },
+    {
+      "id": "C-listening-5",
+      "band": "C",
+      "skill": "listening",
+      "passage": "這項措施在初期獲得不少支持，然而隨著執行成本逐漸浮現，部分利害關係人開始要求重新評估。",
+      "question": "為何有人要求重新評估？",
+      "options": [
+        "措施尚未提出",
+        "沒有任何支持",
+        "執行成本逐漸顯現",
+        "成本已完全消失"
+      ],
+      "answer": 2,
+      "explanation": "浮現 = dần xuất hiện."
+    },
+    {
+      "id": "C-listening-6",
+      "band": "C",
+      "skill": "listening",
+      "passage": "當不同研究得出相互矛盾的結果時，與其急著選邊站，不如比較其研究方法、樣本特徵以及適用條件。",
+      "question": "說話者建議怎麼處理矛盾結果？",
+      "options": [
+        "立即選擇一方",
+        "忽略所有結果",
+        "只看研究者名氣",
+        "比較方法、樣本和適用條件"
+      ],
+      "answer": 3,
+      "explanation": "與其…不如… = thay vì… tốt hơn nên… ."
+    }
+  ]
+}

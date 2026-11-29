@@ -1,4 +1,4 @@
-const CACHE = 'learning-language-sctop-import-1';
+const CACHE = 'learning-language-sctop-images-2';
 const ASSETS = [
   './',
   './index.html',
@@ -7,7 +7,10 @@ const ASSETS = [
   './premium.js',
   './tocfl-exam.js',
   './sctop-model.js',
+  './sctop-images.js',
   './sctop-library.js',
+  './vendor/pdfjs/pdf.min.mjs',
+  './vendor/pdfjs/pdf.worker.min.mjs',
   './data/tocfl-practice.json',
   './app.js',
   './reading.js',
@@ -78,6 +81,7 @@ self.addEventListener('fetch', event => {
     url.pathname.endsWith('/premium.js') ||
     url.pathname.endsWith('/tocfl-exam.js') ||
     url.pathname.endsWith('/sctop-model.js') ||
+    url.pathname.endsWith('/sctop-images.js') ||
     url.pathname.endsWith('/sctop-library.js') ||
     url.pathname.endsWith('/app.js') ||
     url.pathname.endsWith('/auth.js') ||

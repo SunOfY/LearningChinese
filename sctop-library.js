@@ -231,19 +231,38 @@
     return (await handle.getFileHandle(parts.at(-1))).getFile();
   }
 
+  async function imagePages(ctx,path) {
+    if (!path) return [];
+    if (!window.LLSCTOPImages) throw Error('Thiếu bộ hiển thị ảnh. Hãy tải lại Learning Language.');
+    const key = ctx.meta.generation + '|' + path;
+    if (ctx.imageCache.has(key)) {
+      const cached = ctx.imageCache.get(key); ctx.imageCache.delete(key); ctx.imageCache.set(key,cached); return cached;
+    }
+    const pending = readAsset(ctx,path).then(blob=>window.LLSCTOPImages.render(blob));
+    ctx.imageCache.set(key,pending);
+    // Keep only a few recently viewed PDFs as images. Existing file storage and
+    // the official source PDFs are unchanged; temporary images stay on device.
+    while (ctx.imageCache.size > 4) ctx.imageCache.delete(ctx.imageCache.keys().next().value);
+    try { return await pending; }
+    catch (error) { if(ctx.imageCache.get(key)===pending)ctx.imageCache.delete(key); throw error; }
+  }
+  function pageImages(ctx,pages,label) {
+    return `<div class="sctop-page-stack">${pages.map(page=>{const u=url(ctx,page.blob), caption=`${label} · trang ${page.page}/${page.total}`;return `<figure class="sctop-page">${page.total>1?`<figcaption>${h(caption)}</figcaption>`:''}<a class="sctop-page-link" href="${u}" target="_blank" rel="noopener" aria-label="${h(caption+' — mở ảnh lớn')}"><img class="sctop-page-image" src="${u}" width="${page.width}" height="${page.height}" alt="${h(caption)}" decoding="async" draggable="false"></a></figure>`}).join('')}</div>`;
+  }
+
   function style() {
     if (document.getElementById('sctop-style')) return;
     const css = document.createElement('style'); css.id='sctop-style'; css.textContent=`
-      .sctop-ui{border:1px solid rgba(120,135,160,.38);border-radius:16px;padding:16px;margin:12px 0 20px;display:grid;gap:10px}
+      .sctop-ui{border:1px solid rgba(120,135,160,.38);border-radius:16px;padding:16px;margin:12px 0 20px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0;max-width:100%;box-sizing:border-box}.sctop-ui>div{min-width:0}
       .sctop-ui h3,.sctop-ui h4,.sctop-ui p{margin:0}.sctop-ui h3{font-size:1.25rem}.sctop-muted{opacity:.76;font-size:.92rem;line-height:1.5}
       .sctop-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sctop-ui button{cursor:pointer}.sctop-ui button:disabled{cursor:default;opacity:.65}
       .sctop-status{font-size:.94rem;line-height:1.45;min-height:1.3em}.sctop-error{color:#ef795e;font-weight:600}
       .sctop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:9px}.sctop-group{display:grid;gap:8px;padding:12px;border:1px solid rgba(120,135,160,.32);border-radius:12px;min-width:0}
       .sctop-grid .sctop-group button{text-align:left}.sctop-pill{font-size:.78rem;letter-spacing:.03em;font-weight:700;opacity:.75}
-      .sctop-pdf{width:100%;height:min(63vh,650px);min-height:300px;background:#fff;border:1px solid rgba(120,135,160,.4);border-radius:9px}
+      .sctop-page-stack{display:grid;gap:12px;min-width:0;margin:10px 0}.sctop-page{margin:0;min-width:0;max-width:100%;text-align:center}.sctop-page figcaption{font-size:.78rem;opacity:.75;margin:2px 0 6px}.sctop-page-link{display:block;max-width:100%;line-height:0;cursor:zoom-in}.sctop-page-image{display:block;max-width:min(100%,1000px);height:auto;width:auto;margin:0 auto;background:#fff;border-radius:8px;box-sizing:border-box}.sctop-material{min-width:0;max-width:100%}.sctop-audio{display:grid;gap:6px;margin:8px 0}
       .sctop-answers{display:flex;gap:8px;flex-wrap:wrap}.sctop-answers button{min-width:45px;min-height:42px;font-weight:700}.sctop-answers .sctop-correct{border:2px solid #28a66a}.sctop-answers .sctop-wrong{border:2px solid #e25959}
       .sctop-ui audio{width:100%;max-width:520px}.sctop-meter{height:6px;border-radius:8px;background:#8492ab40;overflow:hidden}.sctop-meter>div{height:100%;background:#3fbd9a}
-      .sctop-ui details{font-size:.88rem;word-break:break-word}.sctop-ui li{margin:.25em 0}.sctop-ui select{max-width:100%}`; document.head.append(css);
+      .sctop-ui details{font-size:.88rem;word-break:break-word}.sctop-ui li{margin:.25em 0}.sctop-ui select{max-width:100%}@media(max-width:600px){.sctop-ui{padding:10px;border-radius:12px}.sctop-page-stack{gap:8px}.sctop-page-image{max-width:100%}.sctop-answers button{min-width:48px;min-height:48px}}`; document.head.append(css);
   }
   const alive = ctx => current === ctx && ctx.root.isConnected;
   const $ = (ctx,id) => ctx.root.querySelector('#'+id);
@@ -305,8 +324,8 @@
   async function renderQuestion(ctx) {
     const s=ctx.session;if(!s||!alive(ctx))return;
     const row=s.rows[s.index], {item,q}=row, selected=s.selected, revealed=!!selected, ticket=++ctx.ticket;
-    shell(ctx, `<div class="sctop-bar"><button type="button" id="sctop-back">← Thư viện</button><span class="sctop-pill">${h(s.group.band)} · ${s.group.skill==='L'?'NGHE':'ĐỌC'}</span></div><h3>${h(s.group.part.replace(/^[LR]_/,''))}</h3><p class="sctop-muted">Câu ${s.index+1}/${s.rows.length} · Mã đề ${h(item.id)} · Câu thứ ${q.number}/${item.questions.length} trong PDF gốc</p><div class="sctop-meter" style="margin:8px 0"><div style="width:${100*(s.index+(revealed?1:0))/s.rows.length}%"></div></div>
-      <div id="sctop-material" class="sctop-muted">Đang mở PDF/audio gốc…</div><p style="margin:10px 0">Chọn đáp án đúng theo câu thứ ${q.number} hiển thị trong PDF.</p><div class="sctop-answers">${'ABCDEF'.slice(0,q.choiceCount).split('').map(a=>`<button type="button" data-sctop-answer="${a}" disabled class="${revealed?(a===q.answer?'sctop-correct':a===selected?'sctop-wrong':''):''}">${a}</button>`).join('')}</div>
+    shell(ctx, `<div class="sctop-bar"><button type="button" id="sctop-back">← Thư viện</button><span class="sctop-pill">${h(s.group.band)} · ${s.group.skill==='L'?'NGHE':'ĐỌC'}</span></div><h3>${h(s.group.part.replace(/^[LR]_/,''))}</h3><p class="sctop-muted">Câu ${s.index+1}/${s.rows.length} · Mã đề ${h(item.id)} · Câu thứ ${q.number}/${item.questions.length} trong đề gốc</p><div class="sctop-meter" style="margin:8px 0"><div style="width:${100*(s.index+(revealed?1:0))/s.rows.length}%"></div></div>
+      <div id="sctop-material" class="sctop-material" aria-live="polite"><p class="sctop-muted">Đang mở ảnh đề và audio gốc…</p></div><p style="margin:10px 0">Chọn đáp án đúng theo câu thứ ${q.number} hiển thị trong ảnh.</p><div class="sctop-answers">${'ABCDEF'.slice(0,q.choiceCount).split('').map(a=>`<button type="button" data-sctop-answer="${a}" disabled class="${revealed?(a===q.answer?'sctop-correct':a===selected?'sctop-wrong':''):''}">${a}</button>`).join('')}</div>
       ${revealed?`<p style="margin:10px 0"><b>${selected===q.answer?'✓ Chính xác':'✗ Chưa đúng'}</b> · Đáp án chính thức: <b>${h(q.answer)}</b></p><div id="sctop-transcript"></div>`:''}
       <div class="sctop-bar" style="margin-top:12px"><button type="button" id="sctop-prev" ${s.index===0?'disabled':''}>← Câu trước</button><button type="button" class="primary" id="sctop-next">${s.index+1===s.rows.length?'Về thư viện':revealed?'Câu tiếp →':'Bỏ qua →'}</button></div>`);
     bind(ctx,'sctop-back',()=>{ctx.status='';renderHome(ctx);});
@@ -321,20 +340,27 @@
       await renderQuestion(ctx);
     });
     try {
-      const [pdf,common,audio,script] = await Promise.all([readAsset(ctx,item.pdf),readAsset(ctx,item.sharedAudio),readAsset(ctx,q.audio),revealed?readAsset(ctx,item.transcript):null]);
+      const [pages,common,audio] = await Promise.all([imagePages(ctx,item.pdf),readAsset(ctx,item.sharedAudio),readAsset(ctx,q.audio)]);
       if(!alive(ctx)||ctx.session!==s||ctx.ticket!==ticket)return;
-      const pdfUrl=url(ctx,pdf), audioTags=[];
+      const audioTags=[];
       if(common)audioTags.push(`<label>Audio đoạn chung<br><audio controls preload="none" src="${url(ctx,common)}"></audio></label>`);
       if(audio&&q.audio!==item.sharedAudio)audioTags.push(`<label>Audio câu hỏi gốc<br><audio controls preload="none" src="${url(ctx,audio)}"></audio></label>`);
-      $(ctx,'sctop-material').innerHTML=`${audioTags.join('')||''}<p><a href="${pdfUrl}" target="_blank" rel="noopener">Mở PDF gốc trong tab riêng ↗</a></p><object class="sctop-pdf" data="${pdfUrl}" type="application/pdf"><p>Trình duyệt không hiển thị PDF nhúng. <a href="${pdfUrl}" target="_blank" rel="noopener">Mở PDF</a>.</p></object>`;
+      $(ctx,'sctop-material').innerHTML=`${audioTags.length?`<div class="sctop-audio">${audioTags.join('')}</div>`:''}${pageImages(ctx,pages,'Ảnh đề gốc')}`;
       if(!revealed)ctx.root.querySelectorAll('[data-sctop-answer]').forEach(b=>b.disabled=false);
-      if(script&&$(ctx,'sctop-transcript')){const u=url(ctx,script);$(ctx,'sctop-transcript').innerHTML=`<details><summary>Xem transcript gốc</summary><p><a href="${u}" target="_blank" rel="noopener">Mở transcript PDF ↗</a></p><object class="sctop-pdf" data="${u}" type="application/pdf"></object></details>`;}
+      if(revealed&&item.transcript&&$(ctx,'sctop-transcript')) {
+        $(ctx,'sctop-transcript').innerHTML='<details><summary>Xem transcript gốc</summary><p class="sctop-muted">Đang tạo ảnh transcript…</p><div id="sctop-transcript-images"></div></details>';
+        try {
+          const scriptPages=await imagePages(ctx,item.transcript);
+          if(!alive(ctx)||ctx.session!==s||ctx.ticket!==ticket)return;
+          const host=$(ctx,'sctop-transcript-images');if(host){host.previousElementSibling?.remove();host.innerHTML=pageImages(ctx,scriptPages,'Ảnh transcript gốc');}
+        } catch(error) {if(alive(ctx)&&ctx.session===s&&ctx.ticket===ticket){const host=$(ctx,'sctop-transcript-images');if(host){host.previousElementSibling?.remove();host.textContent='Không mở được ảnh transcript: '+(error.message||error);}}}
+      }
     } catch(e) {if(alive(ctx)&&ctx.ticket===ticket){message(ctx,'Không đọc được tệp gốc: '+(e.message||e)+'. Kiểm tra thư mục hoặc quyền đọc.',true); const el=$(ctx,'sctop-material');if(el)el.textContent='Không mở được tài liệu gốc.';}}
   }
   async function mount(root,band) {
     if(!root)return;
     if(current)clearUrls(current);
-    const ctx={root,band,filter:'all',urls:[],groups:[],progress:new Map(),status:'Đang đọc thư viện…',error:false,busy:false,ticket:0};current=ctx;style();
+    const ctx={root,band,filter:'all',urls:[],groups:[],progress:new Map(),imageCache:new Map(),status:'Đang đọc thư viện…',error:false,busy:false,ticket:0};current=ctx;style();
     shell(ctx,'<h3>Thư viện chính thức SC-TOP</h3>');
     try {await load(ctx);ctx.status='';renderHome(ctx);} catch(e){message(ctx,e.message||String(e),true);}
   }

@@ -1,0 +1,1 @@
+Unmodified UMD distribution from `pinyin-pro` version 3.29.5, under the included MIT license. Used for local Pinyin conversion of user-provided Traditional Chinese text. No TOCFL question material is included.

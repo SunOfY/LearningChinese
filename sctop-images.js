@@ -106,6 +106,18 @@
     });
   }
 
+  async function pageText(page) {
+    try {
+      const content = await page.getTextContent();
+      let text = '';
+      for (const item of content.items) {
+        if (typeof item.str !== 'string') continue;
+        text += item.str + (item.hasEOL ? '\n' : '');
+      }
+      return text.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,'').replace(/[\t\u3000]/g,' ').replace(/ +\n/g,'\n').trim();
+    } catch (_) { return ''; } // Image-only pages still remain readable as PNG.
+  }
+
   async function renderPage(page, number, total) {
     const {viewport, width, height} = viewportForPage(page);
     let source, crop;
@@ -127,7 +139,8 @@
         releaseCanvas(source.canvas);
       }
       const blob = await encodePng(canvas);
-      return {blob, width: bounds.width, height: bounds.height, page: number, total};
+      const text = await pageText(page);
+      return {blob, width: bounds.width, height: bounds.height, page: number, total, text};
     } finally {
       releaseCanvas(crop?.canvas);
       releaseCanvas(source?.canvas);

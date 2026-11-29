@@ -1,4 +1,4 @@
-const CACHE = 'learning-language-sctop-images-2';
+const CACHE = 'learning-language-sctop-tutor-drive-3';
 const ASSETS = [
   './',
   './index.html',
@@ -8,6 +8,10 @@ const ASSETS = [
   './tocfl-exam.js',
   './sctop-model.js',
   './sctop-images.js',
+  './vendor/pinyin-pro/pinyin-pro.js',
+  './sctop-tutor.js',
+  './sctop-drive.js',
+  './sctop-progress.js',
   './sctop-library.js',
   './vendor/pdfjs/pdf.min.mjs',
   './vendor/pdfjs/pdf.worker.min.mjs',
@@ -82,6 +86,9 @@ self.addEventListener('fetch', event => {
     url.pathname.endsWith('/tocfl-exam.js') ||
     url.pathname.endsWith('/sctop-model.js') ||
     url.pathname.endsWith('/sctop-images.js') ||
+    url.pathname.endsWith('/sctop-tutor.js') ||
+    url.pathname.endsWith('/sctop-drive.js') ||
+    url.pathname.endsWith('/sctop-progress.js') ||
     url.pathname.endsWith('/sctop-library.js') ||
     url.pathname.endsWith('/app.js') ||
     url.pathname.endsWith('/auth.js') ||

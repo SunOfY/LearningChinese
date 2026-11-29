@@ -202,33 +202,56 @@
       throw error;
     }
     if (old?.generation) await clearGeneration(old.generation).catch(() => {});
-    await load(ctx);
+    await load(ctx,true);
     message(ctx, `Đã nhập ${plan.stats.questions.toLocaleString('vi-VN')} câu · ${plan.stats.groups} nhóm.`);
   }
-  async function load(ctx) {
-    ctx.meta = await get('meta','active');
-    ctx.groups = ctx.meta ? await byGeneration('groups',ctx.meta.generation) : [];
-    ctx.groups.sort((a,b) => BANDS.indexOf(a.band)-BANDS.indexOf(b.band) || Object.values(window.SCTOPModel?.PARTS || {}).flat().indexOf(a.part)-Object.values(window.SCTOPModel?.PARTS || {}).flat().indexOf(b.part));
-    ctx.progress = new Map((await all('progress')).map(p=>[p.id,p]));
-    ctx.permission = ctx.meta?.mode !== 'folder' ? 'granted' : await ctx.meta.handle.queryPermission({mode:'read'}).catch(()=> 'prompt');
+  function sortGroups(groups) {
+    return [...groups].sort((a,b) => BANDS.indexOf(a.band)-BANDS.indexOf(b.band) || Object.values(window.SCTOPModel?.PARTS || {}).flat().indexOf(a.part)-Object.values(window.SCTOPModel?.PARTS || {}).flat().indexOf(b.part));
+  }
+  function useLocal(ctx) {
+    ctx.source='local';ctx.meta=ctx.localMeta;ctx.groups=ctx.localGroups;ctx.progress=ctx.localProgress;ctx.permission=ctx.localPermission;ctx.cloudUserId=null;ctx.imageCache.clear();
+  }
+  async function load(ctx,localOnly=false) {
+    ctx.localMeta = await get('meta','active');
+    ctx.localGroups = sortGroups(ctx.localMeta ? await byGeneration('groups',ctx.localMeta.generation) : []);
+    ctx.localProgress = new Map((await all('progress')).map(p=>[p.id,p]));
+    ctx.localPermission = ctx.localMeta?.mode !== 'folder' ? 'granted' : await ctx.localMeta.handle.queryPermission({mode:'read'}).catch(()=> 'prompt');
+    useLocal(ctx);
+    if(!localOnly&&window.LLSCTOPDrive?.isConnected()) {
+      try{ctx.driveAccount=await window.LLSCTOPDrive.getAccount();ctx.driveManifest=await window.LLSCTOPDrive.getManifest();if(ctx.driveManifest)await useDrive(ctx);}catch(e){ctx.status=e.message;ctx.error=true;}
+    }
+  }
+  async function useDrive(ctx) {
+    const m=ctx.driveManifest;if(!m)throw Error('Chưa có thư viện trên Google Drive.');
+    ctx.source='drive';ctx.meta={generation:'drive:'+m.generation,mode:'drive',stats:m.stats,warnings:m.warnings};ctx.groups=sortGroups(m.groups);ctx.permission='granted';ctx.imageCache.clear();
+    const synced=window.LLSCTOPProgress?await window.LLSCTOPProgress.load():{userId:null,progress:new Map(),offline:false};
+    ctx.cloudUserId=synced.userId;ctx.progress=synced.progress;ctx.cloudOffline=synced.offline;
   }
   async function authorize(ctx) {
+    if(ctx.source==='drive'&&!window.LLSCTOPDrive?.isConnected())throw Error('Phiên Google Drive đã hết hạn. Về thư viện và bấm Kết nối Google Drive.');
     if (!ctx.meta || ctx.meta.mode !== 'folder') return true;
     if (ctx.permission === 'granted') return true;
     ctx.permission = await ctx.meta.handle.requestPermission({mode:'read'});
+    ctx.localPermission=ctx.permission;
     return ctx.permission === 'granted';
   }
-  async function readAsset(ctx,path) {
+  async function readLocalAsset(meta,path) {
     if (!path) return null;
-    if (ctx.meta.mode === 'copy') {
-      const record = await get('assets',assetKey(ctx.meta.generation,path));
+    if (!meta)throw Error('Chưa có thư viện trên máy này.');
+    if (meta.mode === 'copy') {
+      const record = await get('assets',assetKey(meta.generation,path));
       if (!record?.blob) throw Error('Không tìm thấy tệp trong thư viện: ' + path);
       return record.blob;
     }
-    let handle = ctx.meta.handle;
+    let handle = meta.handle;
     const parts = path.split('/');
     for (const part of parts.slice(0,-1)) handle = await handle.getDirectoryHandle(part);
     return (await handle.getFileHandle(parts.at(-1))).getFile();
+  }
+  async function readAsset(ctx,path) {
+    if(!path)return null;
+    if(ctx.source==='drive')return window.LLSCTOPDrive.readAsset(ctx.driveManifest,path);
+    return readLocalAsset(ctx.localMeta,path);
   }
 
   async function imagePages(ctx,path) {
@@ -280,13 +303,56 @@
   }
   function bind(ctx,id,fn) { const el=$(ctx,id); if(el) el.onclick = () => { try { Promise.resolve(fn()).catch(e=>message(ctx,e?.message||String(e),true)); } catch(e) { message(ctx,e?.message||String(e),true); } }; }
   const groupRows = g => g.items.flatMap(item => item.questions.map(q=>({item,q,id:progressKey(g.groupId,item.id,q.number)})));
+  function drivePanel(ctx) {
+    const drive=window.LLSCTOPDrive;if(!drive)return '';
+    const id=drive.getClientId(),connected=drive.isConnected(),a=ctx.driveAccount,local=!!ctx.localMeta,m=ctx.driveManifest;
+    const quota=a?.storageQuota, free=quota?.limit?humanBytes(Math.max(0,Number(quota.limit)-Number(quota.usage||0))):'';
+    return `<div style="border:1px solid rgba(120,135,160,.4);border-radius:12px;padding:12px;margin:14px 0;display:grid;gap:8px;min-width:0"><strong>☁ Google Drive · Thư viện cá nhân</strong><p class="sctop-muted">Tải ngân hàng đề lên một lần, sau đó kết nối cùng tài khoản Google trên iPhone, iPad hoặc laptop. Không chia sẻ công khai.</p>
+      ${!id?'<p class="sctop-muted">Chưa cấu hình kết nối Google. Cần thiết lập một lần để chỉ truy cập các tệp do Learning Language quản lý.</p>':''}
+      ${!connected?`<details ${!id?'open':''}><summary>Thiết lập / đổi mã kết nối Google</summary><ol><li>Mở <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">Google Cloud Console ↗</a>, tạo hoặc chọn dự án.</li><li>Bật <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Google Drive API ↗</a>.</li><li>Trong Google Auth Platform, tạo ứng dụng External/Testing và thêm email Google của bạn làm người dùng thử.</li><li>Tạo <a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener">OAuth client loại Web application ↗</a>, thêm JavaScript origin <b>https://sunofy.github.io</b> (không thêm đường dẫn).</li><li>Sao chép Client ID công khai, không dùng Client Secret.</li></ol><div class="sctop-bar"><input id="sctop-drive-client" type="text" autocomplete="off" value="${h(id)}" placeholder="…apps.googleusercontent.com" style="min-width:0;max-width:100%;flex:1"><button type="button" id="sctop-drive-save">Lưu mã kết nối</button></div></details>`:''}
+      ${connected?`<p class="sctop-muted">Đã kết nối ${h(a?.emailAddress||a?.displayName||'Google Drive')}${free?' · còn '+h(free):''}</p>`:'<p class="sctop-muted">Chưa kết nối Google Drive trên thiết bị này.</p>'}
+      <div class="sctop-bar"><button type="button" id="sctop-drive-connect" ${!id||ctx.busy?'disabled':''}>${connected?'↻ Kiểm tra thư viện Drive':'Kết nối Google Drive'}</button>${connected&&local?`<button type="button" class="primary" id="sctop-drive-upload" ${ctx.busy?'disabled':''}>${m?'Cập nhật / tiếp tục tải lên Drive':'Tải toàn bộ lên Google Drive'}</button>`:''}${connected?`<button type="button" id="sctop-drive-disconnect" ${ctx.driveBusy?'disabled':''}>Ngắt kết nối</button>`:''}</div>
+      ${ctx.driveBusy?'<div id="sctop-drive-progress" role="status">Đang chuẩn bị tải lên…</div><div class="sctop-bar"><button type="button" id="sctop-drive-cancel">Tạm dừng</button></div>':''}
+      <div class="sctop-bar">${local?`<button type="button" id="sctop-source-local" ${ctx.source==='local'||ctx.busy?'disabled':''}>Máy này${ctx.source==='local'?' ✓':''}</button>`:''}${m&&connected?`<button type="button" id="sctop-source-drive" ${ctx.source==='drive'||ctx.busy?'disabled':''}>Google Drive${ctx.source==='drive'?' ✓':''}</button>`:''}</div>
+      ${ctx.source==='drive'?(ctx.cloudUserId?`<p class="sctop-muted">Tiến độ theo tài khoản Learning Language${ctx.cloudOffline?' · đang ngoại tuyến':''}.</p>`:'<p class="sctop-muted">Đăng nhập tài khoản Learning Language để đồng bộ tiến độ và câu sai giữa các thiết bị.</p>'):''}</div>`;
+  }
+  async function connectDrive(ctx) {
+    if(ctx.busy)return;
+    const drive=window.LLSCTOPDrive;
+    ctx.driveAccount=await drive.connect();
+    ctx.driveManifest=await drive.getManifest();
+    if(ctx.driveManifest){await useDrive(ctx);message(ctx,'Đã mở thư viện riêng tư trên Google Drive.');}
+    else message(ctx,'Đã kết nối Google Drive. Trên laptop, bấm Tải toàn bộ lên Google Drive một lần.');
+    renderHome(ctx);
+  }
+  async function uploadDrive(ctx) {
+    if(ctx.busy||!ctx.localMeta)return;
+    const drive=window.LLSCTOPDrive;
+    if(!drive.isConnected())throw Error('Hãy kết nối Google Drive trước.');
+    if(ctx.localMeta.mode==='folder') {
+      if(ctx.localPermission!=='granted')ctx.localPermission=await ctx.localMeta.handle.requestPermission({mode:'read'});
+      if(ctx.localPermission!=='granted')throw Error('Chưa cấp quyền đọc thư mục TOCFL-SCTOP.');
+    }
+    if(!window.confirm(`Tải ${humanBytes(ctx.localMeta.stats?.assetBytes)} PDF/MP3 và danh mục đáp án TOCFL vào Google Drive riêng tư của ${ctx.driveAccount?.emailAddress||'bạn'}? Không chia sẻ công khai. Có thể tạm dừng và tiếp tục.`))return;
+    ctx.busy=true;ctx.driveBusy=true;renderHome(ctx);
+    try {
+      const meta=ctx.localMeta, groups=ctx.localGroups;
+      ctx.driveManifest=await drive.uploadBank(meta,groups,path=>readLocalAsset(meta,path),p=>{
+        const el=$(ctx,'sctop-drive-progress');if(el)el.textContent=p.phase==='manifest'?'Đang lưu danh mục thư viện…':`${p.done.toLocaleString('vi-VN')}/${p.total.toLocaleString('vi-VN')} tệp · ${humanBytes(p.bytesDone)} · đã có ${p.reused.toLocaleString('vi-VN')}`;
+      });
+      await useDrive(ctx);message(ctx,'Đã hoàn thành tải ngân hàng TOCFL lên Google Drive. Có thể mở trên iPhone/iPad.');
+    } catch(error) {
+      if(error.name==='AbortError')message(ctx,'Đã tạm dừng. Bấm tải lên lần nữa để tiếp tục; tệp đã hoàn tất không tải lại.');
+      else message(ctx,error.message||String(error),true);
+    } finally {ctx.busy=false;ctx.driveBusy=false;renderHome(ctx);}
+  }
   function renderHome(ctx) {
     ctx.session = null;
     const s = ctx.meta?.stats, groups = ctx.groups.filter(g=>ctx.filter==='all'||g.band===ctx.filter), folderMode = ctx.meta?.mode === 'folder';
-    shell(ctx, `<div class="sctop-pill">SC-TOP · THƯ VIỆN GỐC RIÊNG TƯ</div><h3>Nhập tự động toàn bộ ngân hàng TOCFL</h3><p class="sctop-muted">Chọn thư mục <b>TOCFL-SCTOP</b> đã giải nén một lần. Hệ thống ghép PDF, đáp án Excel, audio và transcript theo mã chính thức; không tải tài liệu lên mạng.</p>
+    shell(ctx, `<div class="sctop-pill">SC-TOP · THƯ VIỆN GỐC RIÊNG TƯ</div><h3>Nhập tự động toàn bộ ngân hàng TOCFL</h3><p class="sctop-muted">Chọn thư mục <b>TOCFL-SCTOP</b> đã giải nén một lần. Hệ thống ghép PDF, đáp án Excel, audio và transcript theo mã chính thức.</p>
       <div class="sctop-bar" style="margin:12px 0"><button type="button" class="primary" id="sctop-pick">${s?'Cập nhật từ thư mục':'＋ Chọn thư mục TOCFL-SCTOP'}</button><button type="button" id="sctop-copy">Nhập bản sao vào trình duyệt</button><input hidden type="file" id="sctop-folder" webkitdirectory multiple></div>
-      <p class="sctop-muted">Chrome/Edge trên máy tính đọc trực tiếp từ thư mục (không nhân đôi tệp); chế độ bản sao cần đủ dung lượng trình duyệt. Tệp và tiến độ không đồng bộ sang thiết bị khác.</p>
-      ${s?`<p style="margin:10px 0"><b>${s.questions.toLocaleString('vi-VN')} câu</b> · ${s.groups}/22 nhóm · ${s.items.toLocaleString('vi-VN')} PDF đề · ${humanBytes(s.assetBytes)} · ${folderMode?'Đọc từ ổ đĩa':'Đã lưu bản sao'}</p>${folderMode&&ctx.permission!=='granted'?'<div class="sctop-bar"><button type="button" id="sctop-connect">Cho phép đọc lại thư mục</button><span class="sctop-muted">Trình duyệt yêu cầu quyền đọc lại; không cần nhập lại dữ liệu.</span></div>':''}
+      <p class="sctop-muted">Chrome/Edge trên máy tính đọc trực tiếp từ thư mục; chế độ bản sao cần đủ dung lượng trình duyệt. Dùng Google Drive nếu muốn học đa thiết bị.</p>${drivePanel(ctx)}
+      ${s?`<p style="margin:10px 0"><b>${s.questions.toLocaleString('vi-VN')} câu</b> · ${s.groups}/22 nhóm · ${s.items.toLocaleString('vi-VN')} PDF đề · ${humanBytes(s.assetBytes)} · ${ctx.source==='drive'?'Google Drive riêng tư':folderMode?'Đọc từ ổ đĩa':'Đã lưu bản sao'}</p>${folderMode&&ctx.permission!=='granted'?'<div class="sctop-bar"><button type="button" id="sctop-connect">Cho phép đọc lại thư mục</button><span class="sctop-muted">Trình duyệt yêu cầu quyền đọc lại; không cần nhập lại dữ liệu.</span></div>':''}
       ${ctx.meta.warnings?.length?`<details style="margin:8px 0"><summary>${s.missingPdf||0} PDF không tìm thấy · ${ctx.meta.warnings.length} cảnh báo ghép tệp</summary><ul>${ctx.meta.warnings.map(w=>`<li>${h(w)}</li>`).join('')}</ul></details>`:''}
       <div class="sctop-bar" style="margin:12px 0"><label>Trình độ <select id="sctop-filter">${[['all','Tất cả'],...BANDS.map(b=>[b,b==='Novice'?b:'Band '+b])].map(([id,label])=>`<option value="${id}" ${ctx.filter===id?'selected':''}>${label}</option>`).join('')}</select></label></div>
       <div class="sctop-grid">${groups.map(g=>{const rows=groupRows(g), attempted=rows.filter(r=>ctx.progress.has(r.id)).length, missed=rows.filter(r=>ctx.progress.get(r.id)?.correct===false).length;return `<article class="sctop-group"><span class="sctop-pill">${h(g.band)} · ${g.skill==='L'?'NGHE':'ĐỌC'}</span><h4>${h(g.part.replace(/^[LR]_/,''))}</h4><p class="sctop-muted">${rows.length} câu · ${attempted} đã làm · ${missed} câu sai</p><div class="sctop-meter"><div style="width:${rows.length?100*attempted/rows.length:0}%"></div></div><div class="sctop-bar"><button type="button" data-sctop-group="${h(g.groupId)}">Học nhóm này →</button>${missed?`<button type="button" data-sctop-mistakes="${h(g.groupId)}">Ôn câu sai</button>`:''}</div></article>`}).join('')||'<p>Chưa có nhóm đề ở trình độ này.</p>'}</div>`:'<p style="margin:14px 0" class="sctop-muted">Chưa nhập tài liệu chính thức. Không phải chọn từng tệp.</p>'}`);
@@ -301,6 +367,13 @@
     bind(ctx,'sctop-copy',()=>input?.click());
     if(input)input.onchange=()=>{const selected=Array.from(input.files||[]); if(selected.length)runImport(ctx,()=>fileDescriptors(selected),null).catch(e=>message(ctx,e.message||String(e),true)); input.value='';};
     bind(ctx,'sctop-connect',async()=>{if(!await authorize(ctx))throw Error('Chưa được phép đọc thư mục.');message(ctx,'Đã kết nối thư mục.');renderHome(ctx);});
+    bind(ctx,'sctop-drive-save',()=>{window.LLSCTOPDrive.setClientId($(ctx,'sctop-drive-client')?.value);message(ctx,'Đã lưu mã kết nối Google.');renderHome(ctx);});
+    bind(ctx,'sctop-drive-connect',()=>connectDrive(ctx));
+    bind(ctx,'sctop-drive-upload',()=>uploadDrive(ctx));
+    bind(ctx,'sctop-drive-cancel',()=>window.LLSCTOPDrive.cancelUpload());
+    bind(ctx,'sctop-drive-disconnect',()=>{window.LLSCTOPDrive.disconnect();ctx.driveAccount=null;ctx.driveManifest=null;useLocal(ctx);message(ctx,'Đã ngắt kết nối trên thiết bị này. Tệp trên Drive vẫn giữ nguyên.');renderHome(ctx);});
+    bind(ctx,'sctop-source-local',()=>{useLocal(ctx);message(ctx,'Đang dùng thư viện trên máy này.');renderHome(ctx);});
+    bind(ctx,'sctop-source-drive',async()=>{await useDrive(ctx);message(ctx,'Đang dùng thư viện Google Drive.');renderHome(ctx);});
     const filter=$(ctx,'sctop-filter');if(filter)filter.onchange=()=>{ctx.filter=filter.value;renderHome(ctx);};
     ctx.root.querySelectorAll('[data-sctop-group]').forEach(b=>b.onclick=()=>openGroup(ctx,b.dataset.sctopGroup,false).catch(e=>message(ctx,e.message||String(e),true)));
     ctx.root.querySelectorAll('[data-sctop-mistakes]').forEach(b=>b.onclick=()=>openGroup(ctx,b.dataset.sctopMistakes,true).catch(e=>message(ctx,e.message||String(e),true)));
@@ -326,7 +399,7 @@
     const row=s.rows[s.index], {item,q}=row, selected=s.selected, revealed=!!selected, ticket=++ctx.ticket;
     shell(ctx, `<div class="sctop-bar"><button type="button" id="sctop-back">← Thư viện</button><span class="sctop-pill">${h(s.group.band)} · ${s.group.skill==='L'?'NGHE':'ĐỌC'}</span></div><h3>${h(s.group.part.replace(/^[LR]_/,''))}</h3><p class="sctop-muted">Câu ${s.index+1}/${s.rows.length} · Mã đề ${h(item.id)} · Câu thứ ${q.number}/${item.questions.length} trong đề gốc</p><div class="sctop-meter" style="margin:8px 0"><div style="width:${100*(s.index+(revealed?1:0))/s.rows.length}%"></div></div>
       <div id="sctop-material" class="sctop-material" aria-live="polite"><p class="sctop-muted">Đang mở ảnh đề và audio gốc…</p></div><p style="margin:10px 0">Chọn đáp án đúng theo câu thứ ${q.number} hiển thị trong ảnh.</p><div class="sctop-answers">${'ABCDEF'.slice(0,q.choiceCount).split('').map(a=>`<button type="button" data-sctop-answer="${a}" disabled class="${revealed?(a===q.answer?'sctop-correct':a===selected?'sctop-wrong':''):''}">${a}</button>`).join('')}</div>
-      ${revealed?`<p style="margin:10px 0"><b>${selected===q.answer?'✓ Chính xác':'✗ Chưa đúng'}</b> · Đáp án chính thức: <b>${h(q.answer)}</b></p><div id="sctop-transcript"></div>`:''}
+      ${revealed?`<p style="margin:10px 0"><b>${selected===q.answer?'✓ Chính xác':'✗ Chưa đúng'}</b> · Đáp án chính thức: <b>${h(q.answer)}</b></p><div id="sctop-tutor" aria-live="polite"><p class="sctop-muted">Đang chuẩn bị Pinyin và lời giải…</p></div><div id="sctop-transcript"></div>`:''}
       <div class="sctop-bar" style="margin-top:12px"><button type="button" id="sctop-prev" ${s.index===0?'disabled':''}>← Câu trước</button><button type="button" class="primary" id="sctop-next">${s.index+1===s.rows.length?'Về thư viện':revealed?'Câu tiếp →':'Bỏ qua →'}</button></div>`);
     bind(ctx,'sctop-back',()=>{ctx.status='';renderHome(ctx);});
     bind(ctx,'sctop-prev',()=>{if(s.index){s.index--;s.selected=null;ctx.status='';return renderQuestion(ctx);}});
@@ -336,7 +409,12 @@
       ctx.root.querySelectorAll('[data-sctop-answer]').forEach(x=>x.disabled=true);
       const old=ctx.progress.get(row.id), record={id:row.id,group:s.group.groupId,correct:s.selected===q.answer,answer:s.selected,attempts:(old?.attempts||0)+1,at:Date.now()};
       ctx.progress.set(row.id,record);
-      try{await put('progress',record);}catch(e){message(ctx,'Không lưu được tiến độ: '+(e.message||e),true);}
+      try{
+        if(ctx.source==='drive'){
+          if(ctx.cloudUserId&&window.LLSCTOPProgress){const synced=await window.LLSCTOPProgress.record(ctx.cloudUserId,record);if(!synced.synced)message(ctx,synced.reason||'Tiến độ đang chờ đồng bộ.');}
+          else message(ctx,'Đăng nhập Learning Language để lưu tiến độ Google Drive trên các thiết bị.');
+        }else await put('progress',record);
+      }catch(e){message(ctx,'Không lưu được tiến độ: '+(e.message||e),true);}
       await renderQuestion(ctx);
     });
     try {
@@ -347,22 +425,35 @@
       if(audio&&q.audio!==item.sharedAudio)audioTags.push(`<label>Audio câu hỏi gốc<br><audio controls preload="none" src="${url(ctx,audio)}"></audio></label>`);
       $(ctx,'sctop-material').innerHTML=`${audioTags.length?`<div class="sctop-audio">${audioTags.join('')}</div>`:''}${pageImages(ctx,pages,'Ảnh đề gốc')}`;
       if(!revealed)ctx.root.querySelectorAll('[data-sctop-answer]').forEach(b=>b.disabled=false);
+      let transcriptText='';
       if(revealed&&item.transcript&&$(ctx,'sctop-transcript')) {
         $(ctx,'sctop-transcript').innerHTML='<details><summary>Xem transcript gốc</summary><p class="sctop-muted">Đang tạo ảnh transcript…</p><div id="sctop-transcript-images"></div></details>';
         try {
           const scriptPages=await imagePages(ctx,item.transcript);
           if(!alive(ctx)||ctx.session!==s||ctx.ticket!==ticket)return;
           const host=$(ctx,'sctop-transcript-images');if(host){host.previousElementSibling?.remove();host.innerHTML=pageImages(ctx,scriptPages,'Ảnh transcript gốc');}
+          transcriptText=scriptPages.map(p=>p.text||'').filter(Boolean).join('\n');
         } catch(error) {if(alive(ctx)&&ctx.session===s&&ctx.ticket===ticket){const host=$(ctx,'sctop-transcript-images');if(host){host.previousElementSibling?.remove();host.textContent='Không mở được ảnh transcript: '+(error.message||error);}}}
+      }
+      if(revealed&&alive(ctx)&&ctx.session===s&&ctx.ticket===ticket) {
+        const host=$(ctx,'sctop-tutor');
+        if(host&&window.LLSCTOPTutor?.mount) {try{await window.LLSCTOPTutor.mount(host,{questionText:pages.map(p=>p.text||'').filter(Boolean).join('\n'),transcriptText,officialAnswer:q.answer,selectedAnswer:selected,band:s.group.band,skill:s.group.skill,part:s.group.part,questionNumber:q.number,questionCount:item.questions.length});}catch(error){if(host.isConnected)host.textContent='Không tạo được phần giải thích: '+(error.message||error);}}
+        else if(host)host.textContent='Chưa tải được bộ giải thích. Hãy tải lại trang.';
       }
     } catch(e) {if(alive(ctx)&&ctx.ticket===ticket){message(ctx,'Không đọc được tệp gốc: '+(e.message||e)+'. Kiểm tra thư mục hoặc quyền đọc.',true); const el=$(ctx,'sctop-material');if(el)el.textContent='Không mở được tài liệu gốc.';}}
   }
   async function mount(root,band) {
     if(!root)return;
     if(current)clearUrls(current);
-    const ctx={root,band,filter:'all',urls:[],groups:[],progress:new Map(),imageCache:new Map(),status:'Đang đọc thư viện…',error:false,busy:false,ticket:0};current=ctx;style();
+    const ctx={root,band,filter:'all',urls:[],groups:[],progress:new Map(),imageCache:new Map(),status:'Đang đọc thư viện…',error:false,busy:false,driveBusy:false,source:'local',driveAccount:null,driveManifest:null,ticket:0};current=ctx;style();
     shell(ctx,'<h3>Thư viện chính thức SC-TOP</h3>');
     try {await load(ctx);ctx.status='';renderHome(ctx);} catch(e){message(ctx,e.message||String(e),true);}
   }
+  window.addEventListener('ll:account-changed',()=>{
+    window.LLSCTOPDrive?.disconnect();
+    const ctx=current;if(!ctx||!ctx.localGroups)return;
+    ctx.driveAccount=null;ctx.driveManifest=null;ctx.session=null;ctx.ticket++;ctx.busy=false;ctx.driveBusy=false;useLocal(ctx);
+    if(alive(ctx)){message(ctx,'Tài khoản đã thay đổi. Kết nối lại Google Drive nếu muốn học trực tuyến.');renderHome(ctx);}
+  });
   window.LLSCTOP = {mount,readWorkbook,importFiles:files=>current?runImport(current,()=>fileDescriptors(files),null):Promise.reject(Error('Library is not mounted.'))};
 })();

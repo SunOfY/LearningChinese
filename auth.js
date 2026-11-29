@@ -535,7 +535,9 @@ async function initAuth() {
     session = data.session || null;
     renderAccountUI();
     supabaseClient.auth.onAuthStateChange(async (eventName, newSession) => {
+      const previousUser=session?.user?.id||null;
       session = newSession; cloudReady=false;
+      if(previousUser!==(session?.user?.id||null))window.dispatchEvent(new CustomEvent('ll:account-changed'));
       renderAccountUI();
       if (eventName==='PASSWORD_RECOVERY' && session?.user) {
         await handlePasswordRecovery();
